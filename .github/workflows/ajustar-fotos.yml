@@ -1,0 +1,42 @@
+name: Ajustar fotos para TikTok
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ajustar-fotos.yml'
+      - 'Perfume-*.jpg'
+
+permissions:
+  contents: write
+
+jobs:
+  convertir:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
+      - name: Ajustar imagenes
+        run: |
+          for i in 1 2 3; do
+            convert "Perfume-$i.jpg" \
+              -resize 864x1080 \
+              -strip -quality 94 \
+              "TT-$i.jpg"
+          done
+
+      - name: Guardar imagenes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add TT-1.jpg TT-2.jpg TT-3.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m "Imagenes optimizadas para TikTok"
+            git push
+          fi
